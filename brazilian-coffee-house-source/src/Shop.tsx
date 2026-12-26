@@ -84,7 +84,7 @@ export default function Shop({state,save,busy,openAdmin}:Props){
   function details(p:Product){select(p);modal.current?.showModal()}
   const packs=['7','121'].filter(id=>products.some(p=>p.id===id&&p.image.endsWith('product-'+id+'.webp')))
   return <div className="bch" id="home">
-    {save&&<div className="sandbox">متجر تجريبي خاص <button onClick={openAdmin}>لوحة الإدارة</button></div>}
+    {save&&<div className="sandbox"><button onClick={openAdmin}>لوحة الإدارة</button></div>}
     <header>
       <a href="#home" className="brand" onClick={()=>toggle(false)}><img src="./images/logo.png" alt=""/><span>بيت البن البرازيلي<small dir="ltr">BRAZILIAN COFFEE HOUSE</small></span></a>
       <nav className={menu?'opened':''} id="nav">
@@ -145,7 +145,7 @@ export default function Shop({state,save,busy,openAdmin}:Props){
             ['كيف بلاقي القهوة مع هيل؟','اكتب «مع هيل» أو «بدون هيل» في البحث عشان تشوف الخيارات المذكورة بالاسم.'],
             ['كيف أحافظ على القهوة بعد الفتح؟','سكّر العبوة بإحكام وخلّيها بمكان جاف وبارد، بعيد عن الشمس والروائح القوية.'],
             ['كيف بتأكّد من السعر والتوفّر؟','احكي مع بيت البن على الرقم الموجود أسفل الصفحة للتأكد من السعر والتوفّر بالفرع.'],
-            ['هل بنرسل اختياراتي للفرع؟',save?'الطلبات هون للتجربة وبس. بتظهر في لوحة الإدارة الخاصة وما بتوصل للفروع.':'اختياراتك بتضلّ على جهازك، وما بتوصل لأي فرع.']
+            ['هل بنرسل اختياراتي للفرع؟',save?'الطلبات بتنحفظ في لوحة الإدارة فقط، وما بتوصل للفروع.':'اختياراتك بتضلّ على جهازك، وما بتوصل لأي فرع.']
           ].map(([title,text])=><details key={title}><summary>{title}<Icon name="plus"/></summary><p>{text}</p></details>)}
         </div>
       </section>
@@ -153,7 +153,7 @@ export default function Shop({state,save,busy,openAdmin}:Props){
     <footer><div className="spread"><a className="brand" href="#home"><img src="./images/logo.png" alt=""/>بيت البن البرازيلي</a>
       <a href={tel} dir="ltr">{s.phone}</a><a href={'mailto:'+s.email}>{s.email}</a>
       <a href="https://www.braziliancoffeehouse.com/">الموقع الرسمي</a></div>
-      <div className="spread"><span>تصوّر مستقل من Mirai Solutions لتطوير متجر بيت البن البرازيلي.</span><a href="https://miraisolutions.net/" dir="ltr">Developed by Mirai Solutions</a></div>
+      <div className="spread"><span>بيت البن البرازيلي · الأردن</span><a href="https://miraisolutions.net/" dir="ltr">Developed by Mirai Solutions</a></div>
     </footer>
     <dialog ref={modal} aria-labelledby="product" onClick={e=>{if(e.target===modal.current)modal.current.close()}}>
       <button className="close" aria-label="إغلاق التفاصيل" onClick={()=>modal.current?.close()}><Icon name="close"/></button>
@@ -166,21 +166,21 @@ export default function Shop({state,save,busy,openAdmin}:Props){
       </div>}
     </dialog>
     <dialog className="cart" ref={cart} aria-labelledby="listTitle">
-      <div className="spread"><h2 id="listTitle">{save?'سلّة التجربة':'اختياراتي'}</h2>
+      <div className="spread"><h2 id="listTitle">{save?'سلّة القهوة':'اختياراتي'}</h2>
         <button aria-label="إغلاق القائمة" onClick={()=>cart.current?.close()}><Icon name="close"/></button></div>
-      <p className="notice">{save?'طلب تجريبي داخل منصّتك الخاصة. ما بنرسل أي طلب للفروع.':storage?'هاي قائمة اختيارات محفوظة على جهازك، مش طلب مُرسل.':'الحفظ على جهازك مش متاح. هاي قائمة مؤقتة، مش طلب مُرسل.'}</p>
-      {receipt?<div><h3>تم تسجيل الطلب التجريبي</h3><button className="green" onClick={openAdmin}>متابعة الطلب بالإدارة</button></div>:<>
+      <p className="notice">{save?'ينحفظ الطلب في لوحة الإدارة فقط، وما بنرسله للفرع.':storage?'هاي قائمة اختيارات محفوظة على جهازك، مش طلب مُرسل.':'الحفظ على جهازك مش متاح. هاي قائمة مؤقتة، مش طلب مُرسل.'}</p>
+      {receipt?<div><h3>تم حفظ الطلب في لوحة الإدارة</h3><button className="green" onClick={openAdmin}>متابعة الطلب بالإدارة</button></div>:<>
       {!count?<><p>لسّا ما اخترت قهوتك.</p><a href="#shop" className="green" onClick={()=>cart.current?.close()}>تصفّح القهوة</a></>:<>
       {rows.map(({p,n})=><div className="line" key={p.id}><img src={p.image} alt=""/><div><strong>{p.name}</strong>
         <div><button aria-label={'قلل كمية '+p.name} onClick={()=>change(p,-1)}>−</button>{n}<button aria-label={'زِد كمية '+p.name} disabled={n>=Math.min(20,p.stock??20)} onClick={()=>change(p,1)}>+</button>
           <button aria-label={'احذف '+p.name} onClick={()=>change(p,-n)}>حذف</button></div>
         {p.stock!==null&&n>p.stock&&<p>الكمية المتاحة {p.stock}</p>}
       </div></div>)}
-      <label>{save?'فرع الاستلام التجريبي':'فرع للاستفسار (اختياري)'}
+      <label>{save?'الفرع':'فرع للاستفسار (اختياري)'}
         <select value={branch} onChange={e=>choose(e.target.value)}><option value="">اختَر الفرع</option>{branches.map(b=><option key={b.id}>{b.name}</option>)}</select></label>
-      {save?<><label>ملاحظات التجربة<textarea maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/></label>
-        {rows.every(({p})=>p.price!==null)&&<p>المجموع التجريبي {price(rows.reduce((sum,{p,n})=>sum+n*p.price!,0))}</p>}
-        <button className="green" disabled={busy||!chosen||rows.some(({p,n})=>p.stock!==null&&n>p.stock)} onClick={submit}>تسجيل طلب تجريبي</button></>:<a href={tel} className="green">اتصل للاستفسار</a>}
+      {save?<><label>ملاحظات الطلب<textarea maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/></label>
+        {rows.every(({p})=>p.price!==null)&&<p>المجموع {price(rows.reduce((sum,{p,n})=>sum+n*p.price!,0))}</p>}
+        <button className="green" disabled={busy||!chosen||rows.some(({p,n})=>p.stock!==null&&n>p.stock)} onClick={submit}>تسجيل طلب داخلي</button></>:<a href={tel} className="green">اتصل للاستفسار</a>}
       <button className="clear" onClick={()=>set([])}>مسح القائمة</button></>}
       </>}
     </dialog>
